@@ -7,11 +7,11 @@
     <br>
     Color Tracr
     <br><br>
-    <a href="https://open-vsx.org/extension/xulbux/color-tracr"><img src="https://svg.xul.is/badge/ovsx/xulbux/color-tracr/v?color=indigo" /></a>
-    <a href="https://open-vsx.org/extension/xulbux/color-tracr"><img src="https://svg.xul.is/badge/ovsx/xulbux/color-tracr/dt?color=indigo" /></a>
-    <a href="https://github.com/xulbux/vscode-ext-color-tracr/blob/main/LICENSE"><img src="https://svg.xul.is/badge/License/MIT*?variant=3&color=neutral&icon=scale" /></a>
-    <a href="https://github.com/xulbux/vscode-ext-color-tracr/commits"><img src="https://svg.xul.is/badge/gh/xulbux/vscode-ext-color-tracr/commit?variant=3&color=neutral"/></a>
-    <a href="https://github.com/sponsors/xulbux"><img src="https://svg.xul.is/badge/Sponsor?variant=2&color=rose&icon=heart&anim=pulse"/></a>
+    <a href="https://open-vsx.org/extension/xulbux/color-tracr"><img src="https://svg.nx.fo/badge/ovsx/xulbux/color-tracr/v?color=indigo" /></a>
+    <a href="https://open-vsx.org/extension/xulbux/color-tracr"><img src="https://svg.nx.fo/badge/ovsx/xulbux/color-tracr/dt?color=indigo" /></a>
+    <a href="https://github.com/xulbux/vscode-ext-color-tracr/blob/main/LICENSE"><img src="https://svg.nx.fo/badge/License/MIT*?variant=3&color=neutral&icon=scale" /></a>
+    <a href="https://github.com/xulbux/vscode-ext-color-tracr/commits"><img src="https://svg.nx.fo/badge/gh/xulbux/vscode-ext-color-tracr/commit?variant=3&color=neutral"/></a>
+    <a href="https://github.com/sponsors/xulbux"><img src="https://svg.nx.fo/badge/Sponsor?variant=2&color=rose&icon=heart&anim=pulse"/></a>
   </h1>
   <h3>Highly performant, ultra-lightweight color marking extension for the editor.</h3>
   <br><br>
@@ -27,7 +27,7 @@ It is built to be fast, lightweight, and resource-efficient, featuring **a fully
 <br>
 <br>
 
-## <a href="#installation"><img src="https://svg.xul.is/icon/package?size=32&stroke=2" align="left" /></a>Installation
+## <a href="#installation"><img src="https://svg.nx.fo/icon/package?size=32&stroke=2" align="left" /></a>Installation
 
 Search for **Color Tracr** in the VS Code extensions panel, or install via the command line:
 
@@ -37,7 +37,7 @@ ext install xulbux.color-tracr
 
 <br>
 
-## <a href="#features"><img src="https://svg.xul.is/icon/zap?size=32&stroke=2" align="left" /></a>Features
+## <a href="#features"><img src="https://svg.nx.fo/icon/zap?size=32&stroke=2" align="left" /></a>Features
 
 | Feature | Description |
 | :------ | :---------- |
@@ -51,7 +51,7 @@ ext install xulbux.color-tracr
 
 <br>
 
-## <a href="#configuration"><img src="https://svg.xul.is/icon/settings?size=32&stroke=2" align="left" /></a>Configuration
+## <a href="#configuration"><img src="https://svg.nx.fo/icon/settings?size=32&stroke=2" align="left" /></a>Configuration
 
 Color Tracr is highly customizable. You can adjust the following options in your `settings.json` (user or workspace):
 
@@ -69,7 +69,7 @@ Color Tracr is highly customizable. You can adjust the following options in your
 
 <br>
 
-## <a href="#previews"><img src="https://svg.xul.is/icon/circle-fading-play?size=32&stroke=2" align="left" /></a>Previews
+## <a href="#previews"><img src="https://svg.nx.fo/icon/circle-fading-play?size=32&stroke=2" align="left" /></a>Previews
 
 ### CSS
 
@@ -93,7 +93,7 @@ Color Tracr is highly customizable. You can adjust the following options in your
 <br>
 <br>
 
-## <a href="#troubleshooting"><img src="https://svg.xul.is/icon/bug?size=32&stroke=2" align="left" /></a>Troubleshooting
+## <a href="#troubleshooting"><img src="https://svg.nx.fo/icon/bug?size=32&stroke=2" align="left" /></a>Troubleshooting
 
 If Color Tracr isn't marking colors the way you expect (or isn't working at all), check its log output:
 
@@ -111,7 +111,7 @@ Any errors or warnings (e.g., a Tailwind config that failed to load) are reporte
 
 ## Enjoying this extension?&numsp;Have suggestions?
 
-Please consider giving a [![star](https://svg.xul.is/icon/star?size=20&anim=shake)](https://github.com/xulbux/vscode-ext-color-tracr) on [**GitHub**](https://github.com/xulbux/vscode-ext-color-tracr) or leaving a review on [**Open VSX**](https://open-vsx.org/extension/xulbux/color-tracr) or the [**Visual Studio Marketplace**](https://marketplace.visualstudio.com/items?itemName=xulbux.color-tracr).
+Please consider giving a [![star](https://svg.nx.fo/icon/star?size=20&anim=shake)](https://github.com/xulbux/vscode-ext-color-tracr) on [**GitHub**](https://github.com/xulbux/vscode-ext-color-tracr) or leaving a review on [**Open VSX**](https://open-vsx.org/extension/xulbux/color-tracr) or the [**Visual Studio Marketplace**](https://marketplace.visualstudio.com/items?itemName=xulbux.color-tracr).
 
 <br>
 
