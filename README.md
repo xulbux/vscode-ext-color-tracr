@@ -126,4 +126,10 @@ Color Tracr aims to build upon that concept with modern web format support and a
 
 ---
 
-[![](https://svg.xul.is/icon/sparkles?size=20)](https://xulbux.com) Always creating more cool stuff for you! [![](https://svg.xul.is/icon/sparkles?size=20)](https://xulbux.com)&emsp;—&numsp;[**XulbuX**](https://xulbux.com)
+<br>
+<div align="center">
+
+From [**XulbuX**](https://xulbux.com)<br>
+**ദ്ദി(˵ •̀ ᴗ - ˵ ) ✧**
+
+</div>
