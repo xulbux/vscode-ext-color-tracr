@@ -7,7 +7,8 @@
  */
 
 import * as vscode from 'vscode';
-import { NAMED_COLORS } from '@/consts/namedColors';
+import { MIXED_CSS_LANGUAGES, NAMED_COLORS, PURE_CSS_LANGUAGES } from '@/consts/namedColors';
+import { isNamedColorInNonValueContext } from '@/core/colorParser';
 import { HEX_ARGB_RX, hexStrategy } from '@/core/strategies/hex';
 import type { ColorData, ColorMatch, DocumentResolvedConfig } from '@/types';
 import { logWarn } from '@/utils/logger';
@@ -35,6 +36,9 @@ export async function getProviderColors(
     }
 
     const matches: ColorMatch[] = [];
+    const isCssLike =
+      PURE_CSS_LANGUAGES.has(document.languageId) || MIXED_CSS_LANGUAGES.has(document.languageId);
+    let docText: string | undefined = undefined;
 
     for (const info of colors) {
       let startOffset = document.offsetAt(info.range.start);
@@ -73,9 +77,14 @@ export async function getProviderColors(
         }
       }
 
-      if (isValid && !options.markNamedColors) {
-        if (NAMED_COLORS.has(originalText.toLowerCase())) {
+      if (isValid && NAMED_COLORS.has(originalText.toLowerCase())) {
+        if (!options.markNamedColors) {
           isValid = false;
+        } else if (isCssLike) {
+          docText ??= document.getText();
+          if (isNamedColorInNonValueContext(docText, startOffset, endOffset)) {
+            isValid = false;
+          }
         }
       }
 

@@ -79,6 +79,25 @@ describe('SCSS (test.scss)', () => {
   });
 });
 
+/************************************** LESS Tests **************************************/
+
+describe('LESS (test.less)', () => {
+  const text = readFixture('test.less');
+  const lang = 'less';
+  const opts = defaultConfig({ uri: 'file:///test/test.less' });
+
+  it('detects hex and hsl colors', () => {
+    const matches = extractColors(text, lang, opts);
+    expect(matches.length).toBeGreaterThan(0);
+  });
+
+  it('resolves LESS @variable usages', () => {
+    const matches = extractColors(text, lang, opts);
+    const atVars = matches.filter((match) => match.originalText.startsWith('@'));
+    expect(atVars.length).toBeGreaterThan(0);
+  });
+});
+
 /*************************************** C# Tests ***************************************/
 
 describe('C# (test.cs)', () => {

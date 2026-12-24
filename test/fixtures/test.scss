@@ -12,14 +12,6 @@ $bg-dark: color(display-p3 0.1 0.1 0.12);
   border-color: $bg-dark;
 }
 
-/************************************ LESS Variables ************************************/
-
-@accent-color: hsl(12, 100%, 70%);
-
-.card {
-  box-shadow: 0 4px 10px @accent-color;
-}
-
 /****************************** Modern CSS Color Function *******************************/
 
 .p3-box {
@@ -51,6 +43,19 @@ $orgColors: (
   'white': rgba(255, 255, 255, 1),
   'white-hover': rgba(230, 230, 230, 1),
 );
+
+/********************************** Unquoted Map Keys ***********************************/
+/* Unquoted SCSS map keys that are named colors should NOT be marked. */
+
+$unquotedColors: (
+  red: rgba(226, 6, 19, 1),
+  blue: #003366,
+  white: rgba(255, 255, 255, 1),
+);
+
+.unquoted-map-usage {
+  color: map-get($unquotedColors, blue);
+}
 
 /********************** Issue S3: Var-Def Name NOT Marked as Color **********************/
 /* `$blue` should NOT be highlighted as the named color "blue" */
@@ -113,18 +118,4 @@ $override-color: blue;
 
 .third-use {
   color: $override-color;
-}
-
-/****************************** LESS Variable Overrides *********************************/
-
-@less-color: #ff0000;
-
-.less-first {
-  color: @less-color;
-}
-
-@less-color: #0000ff;
-
-.less-second {
-  color: @less-color;
 }
