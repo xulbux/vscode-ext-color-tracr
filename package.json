@@ -34,8 +34,8 @@
     "variables",
     "wide-gamut"
   ],
-  "author": { "name": "XulbuX", "email": "hi@xul.is" },
-  "maintainers": ["XulbuX <hi@xul.is>"],
+  "author": { "name": "XulbuX", "email": "hi@nx.fo" },
+  "maintainers": ["XulbuX <hi@nx.fo>"],
   "publisher": "xulbux",
   "bugs": { "url": "https://github.com/xulbux/vscode-ext-color-tracr/issues" },
   "repository": { "type": "git", "url": "https://github.com/xulbux/vscode-ext-color-tracr" },
