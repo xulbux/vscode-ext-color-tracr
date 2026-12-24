@@ -63,6 +63,12 @@ const CLASS_RX = new RegExp(
 /** Characters that invalidate a Tailwind class boundary (letter, digit, `_`, `-`, `.`, `#`). */
 const TW_BOUNDARY_RX = /[a-zA-Z0-9_\-.#]/;
 
+/**
+ * Matches the prefix immediately before a key argument inside `map-get($map, ...)` or
+ * `map.get($map, ...)`, including nested multi-key lookups like `map.get($map, dark, ...)`.
+ */
+const SASS_MAP_GET_PREFIX_RX =
+  /\bmap[-.]get\(\s*\$[a-zA-Z0-9_-]+(?:\s*,\s*['"]?[a-zA-Z0-9_-]+['"]?)*\s*,\s*$/;
 /** Matches block comments, HTML comments (`<!-- -->`), and line comments (`//`). */
 const COMMENT_RX = /\/\*[^*]*\*+(?:[^/*][^*]*\*+)*\/|<!--(?:[^-]|-(?!->))*-->|\/\/.*$/gm;
 
@@ -410,54 +416,68 @@ function isOffsetInRegions(offset: number, regions: { start: number; end: number
   return false;
 }
 
-/**
- * Check if a named-color match is part of a variable name (`$blue`, `@blue`, `--blue`),
- * a CSS/SCSS selector (`.red`, `#red`), or a quoted string (`'red'`, `"red"`).
- * In all cases the word should NOT be highlighted as a named color.
- */
-function isNamedColorInNonValueContext(text: string, offset: number): boolean {
-  if (offset <= 0) {
+/** Check if `offset` sits right after `,` inside a `map-get($map, ...)` or `map.get($map, ...)` call. */
+function isSassMapGetKeyArg(text: string, offset: number): boolean {
+  let lookbehind = offset - 1;
+  while (
+    lookbehind >= 0 &&
+    (text[lookbehind] === ' ' ||
+      text[lookbehind] === '\t' ||
+      text[lookbehind] === '\n' ||
+      text[lookbehind] === '\r')
+  ) {
+    lookbehind -= 1;
+  }
+  if (lookbehind < 0 || text[lookbehind] !== ',') {
     return false;
   }
-  const prev = text[offset - 1];
+  const prefix = text.slice(Math.max(0, offset - 100), offset);
+  return SASS_MAP_GET_PREFIX_RX.test(prefix);
+}
 
-  // Variable names: $blue, @blue
-  if (prev === '$' || prev === '@') {
-    return true;
+/** Check if `end` is followed by optional horizontal whitespace and a `:`. */
+function isFollowedByColon(text: string, end: number): boolean {
+  let lookahead = end;
+  while (lookahead < text.length && (text[lookahead] === ' ' || text[lookahead] === '\t')) {
+    lookahead += 1;
   }
-  // CSS custom property names: --blue
-  if (prev === '-' && offset > 1 && text[offset - 2] === '-') {
-    return true;
-  }
-  // CSS class selectors: .red
-  if (prev === '.') {
-    return true;
-  }
-  // CSS ID selectors: #red (hex colors are handled by the hex strategy, not named-color path)
-  if (prev === '#') {
-    return true;
-  }
-  // Quoted strings: 'red', "red"; string literals in CSS/SCSS are never color values
-  if (prev === "'" || prev === '"') {
-    return true;
-  }
-  return false;
+  return lookahead < text.length && text[lookahead] === ':';
 }
 
 /**
- * Matches quoted SASS/SCSS map keys followed by a colon: `'key':` or `"key":`.
- * The entire quoted key portion (including quotes) is captured as a suppressed range
- * so that named colors inside map keys are not highlighted.
+ * Check if a named-color match is part of a variable name (`$blue`, `@blue`, `--blue`),
+ * a CSS/SCSS selector (`.red`, `#red`), a quoted string (`'red'`, `"red"`),
+ * an unquoted key/property followed by a colon (`red: ...`, `red : ...`),
+ * or a key argument inside `map-get($map, red)` / `map.get($map, red)`.
+ * In all cases the word should NOT be highlighted as a named color.
  */
-const SASS_MAP_KEY_RX = /['"][a-zA-Z0-9_-]+['"]\s*:/g;
+export function isNamedColorInNonValueContext(text: string, offset: number, end: number): boolean {
+  if (offset > 0) {
+    const prev = text[offset - 1];
 
-function collectSassMapKeyRanges(text: string): { start: number; end: number }[] {
-  const ranges: { start: number; end: number }[] = [];
-  for (const match of text.matchAll(SASS_MAP_KEY_RX)) {
-    // Suppress from the start of the quoted key up to (but not including) the colon.
-    ranges.push({ end: match.index + match[0].indexOf(':'), start: match.index });
+    // Variable names ($blue, @blue), selectors (.red, #red), or quoted strings ('red', "red")
+    if (
+      prev === '$' ||
+      prev === '@' ||
+      prev === '.' ||
+      prev === '#' ||
+      prev === "'" ||
+      prev === '"'
+    ) {
+      return true;
+    }
+    // CSS custom property names: --blue
+    if (prev === '-' && offset > 1 && text[offset - 2] === '-') {
+      return true;
+    }
+    // Key argument inside `map-get($map, red)` or `map.get($map, red)`
+    if (isSassMapGetKeyArg(text, offset)) {
+      return true;
+    }
   }
-  return ranges;
+
+  // Unquoted map keys, property names, or pseudo-class selectors followed by `:` (e.g., `red: ...`)
+  return isFollowedByColon(text, end);
 }
 
 function extractNamedColors(
@@ -477,10 +497,6 @@ function extractNamedColors(
   // CSS contexts (`<style>` blocks and `style`/`:style` attributes); never in class names, scripts, or markup.
   const cssRegions = isMixedCss ? collectCssRegions(text) : undefined;
 
-  // In SCSS/SASS/LESS files, suppress named-color matches inside map keys.
-  const sassMapKeyRanges =
-    isPureCss && languageId !== 'css' ? collectSassMapKeyRanges(text) : undefined;
-
   const results: ColorMatch[] = [];
   for (const wordMatch of text.matchAll(WORD_RX)) {
     const word = wordMatch[0].toLowerCase();
@@ -495,14 +511,11 @@ function extractNamedColors(
       // Skip words adjacent to hyphens (e.g., utility classes or variables).
       const isClassFragment = isAdjacentToHyphen(text, offset, end);
 
-      // Skip named colors in variable names ($blue, @blue, --blue) or selectors (.red, #red).
-      const isNonValue = isNamedColorInNonValueContext(text, offset);
+      // Skip named colors in variable names ($blue, @blue, --blue), selectors (.red, #red),
+      // quoted strings ('red'), or unquoted keys/properties followed by `:` (red: ...).
+      const isNonValue = isNamedColorInNonValueContext(text, offset, end);
 
-      // Skip named colors inside SASS map keys ('black': ..., 'red': ...).
-      const isMapKey =
-        sassMapKeyRanges !== undefined && isOffsetInRegions(offset, sassMapKeyRanges);
-
-      if (inCssContext && !isClassFragment && !isNonValue && !isMapKey) {
+      if (inCssContext && !isClassFragment && !isNonValue) {
         const colorData: ColorData =
           rgb === SPECIAL_TRANSPARENT
             ? {
@@ -566,9 +579,9 @@ const SASS_LANGUAGES: ReadonlySet<string> = new Set<string>(['sass', 'scss', 'le
 /** Matches SASS map variable definitions: `$name: (` */
 const SASS_MAP_DEF_START_RX = /(?<mapName>\$[a-zA-Z0-9_-]+)\s*:\s*\(/g;
 
-/** Matches `map-get($mapName, 'key')` or `map.get($mapName, 'key')`. */
+/** Matches `map-get($mapName, 'key')`, `map.get($mapName, 'key')`, or unquoted `map-get($mapName, key)`. */
 const SASS_MAP_GET_RX =
-  /map[-.]get\(\s*(?<mapRef>\$[a-zA-Z0-9_-]+)\s*,\s*['"](?<lookupKey>[a-zA-Z0-9_-]+)['"]\s*\)/g;
+  /map[-.]get\(\s*(?<mapRef>\$[a-zA-Z0-9_-]+)\s*,\s*['"]?(?<lookupKey>[a-zA-Z0-9_-]+)['"]?\s*\)/g;
 
 /** Find the closing `)` matching an opening `(` at `openIndex`, respecting nesting. */
 function findClosingParen(text: string, openIndex: number): number {
@@ -813,11 +826,11 @@ export function extractColors(
     results = mergeNonOverlapping(results, usageMatches);
   }
 
-  // [5] SASS map-get() resolution:
+  // [5] SASS map-get() resolution (takes precedence over generic named-color matches on unquoted keys):
   if (SASS_LANGUAGES.has(languageId)) {
     const mapGetMatches = extractSassMapGets(text, options);
     if (mapGetMatches.length > 0) {
-      results = mergeNonOverlapping(results, mapGetMatches);
+      results = mergeNonOverlapping(mapGetMatches, results);
     }
   }
 

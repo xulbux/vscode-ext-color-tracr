@@ -1,0 +1,23 @@
+/* LESS test fixture for Color Tracr */
+
+/************************************ LESS Variables ************************************/
+
+@accent-color: hsl(12, 100%, 70%);
+
+.card {
+  box-shadow: 0 4px 10px @accent-color;
+}
+
+/******************************* LESS Variable Overrides ********************************/
+
+@less-color: #ff0000;
+
+.less-first {
+  color: @less-color;
+}
+
+@less-color: #0000ff;
+
+.less-second {
+  color: @less-color;
+}

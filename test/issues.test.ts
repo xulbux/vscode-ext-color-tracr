@@ -6,7 +6,7 @@
 /* oxlint-disable typescript/no-non-null-assertion, no-shadow */
 
 import { afterEach, describe, expect, it } from 'vitest';
-import { extractColors } from '@/core/colorParser';
+import { extractColors, isNamedColorInNonValueContext } from '@/core/colorParser';
 import { clearAllVariables } from '@/core/variableManager';
 import { defaultConfig, matchAtOccurrence, readFixture } from './helpers';
 
@@ -48,6 +48,70 @@ describe('SASS Issues (test.scss)', () => {
       );
       expect(covering, `Map key at offset ${keyOffset} should not be highlighted`).toHaveLength(0);
     }
+  });
+
+  it('S2b: unquoted SASS map keys are NOT highlighted as named colors', () => {
+    const matches = extractColors(text, lang, opts);
+    const keyRed = text.indexOf('red: rgba(226, 6, 19, 1)');
+    const keyBlue = text.indexOf('blue: #003366');
+    const keyWhite = text.indexOf('white: rgba(255, 255, 255, 1)');
+
+    for (const [keyOffset, keyLen] of [
+      [keyRed, 3],
+      [keyBlue, 4],
+      [keyWhite, 5],
+    ] as const) {
+      expect(keyOffset).not.toBe(-1);
+      const covering = matches.filter(
+        (match) => match.startOffset >= keyOffset && match.endOffset <= keyOffset + keyLen
+      );
+      expect(
+        covering,
+        `Unquoted map key at offset ${keyOffset} should not be highlighted`
+      ).toHaveLength(0);
+    }
+
+    // Values on those same lines ARE still highlighted
+    const blueValueOffset = text.indexOf('#003366', keyBlue);
+    const blueValueMatch = matches.find((match) => match.startOffset === blueValueOffset);
+    expect(blueValueMatch).toBeDefined();
+
+    // Unquoted map keys with spaces before the colon are also suppressed
+    const spacedMatches = extractColors('$map: (blue : #003366);', lang, opts);
+    expect(spacedMatches.map((match) => match.originalText)).toEqual(['#003366']);
+  });
+
+  it('S2c: map-get($unquotedColors, blue) resolves to stored map color, not named CSS blue', () => {
+    const matches = extractColors(text, lang, opts);
+    const mapGetOffset = text.indexOf('map-get($unquotedColors, blue)');
+    expect(mapGetOffset).not.toBe(-1);
+
+    const mgMatch = matches.find(
+      (match) => match.startOffset === mapGetOffset && match.originalText.startsWith('map-get')
+    );
+    expect(mgMatch).toBeDefined();
+    // #003366 = rgb(0, 51, 102)
+    expect(mgMatch!.color.rgba.r).toBe(0);
+    expect(mgMatch!.color.rgba.g).toBe(51);
+    expect(mgMatch!.color.rgba.b).toBe(102);
+
+    // Unquoted key inside map-get / map.get is treated as a non-value context
+    // (prevents both the parser and VS Code's built-in SCSS color provider from marking `red` as #ff0000)
+    const unquotedCall = 'color: map-get($unknownMap, red);';
+    const redStart = unquotedCall.indexOf('red');
+    expect(isNamedColorInNonValueContext(unquotedCall, redStart, redStart + 3)).toBe(true);
+    expect(extractColors(unquotedCall, lang, opts)).toHaveLength(0);
+
+    const nestedCall = 'color: map.get($theme, dark, red);';
+    const nestedRedStart = nestedCall.indexOf('red');
+    expect(isNamedColorInNonValueContext(nestedCall, nestedRedStart, nestedRedStart + 3)).toBe(
+      true
+    );
+
+    // Legitimate color arguments after a comma in CSS functions are NOT suppressed
+    const gradient = 'background: linear-gradient(blue, red);';
+    const gradRedStart = gradient.indexOf('red');
+    expect(isNamedColorInNonValueContext(gradient, gradRedStart, gradRedStart + 3)).toBe(false);
   });
 
   it('S3: variable definition name $blue is NOT highlighted as named color', () => {
@@ -132,6 +196,14 @@ describe('SASS Issues (test.scss)', () => {
     expect(thirdUsage!.color.rgba.g).toBe(0);
     expect(thirdUsage!.color.rgba.b).toBe(255);
   });
+});
+
+/*********************************** LESS Issue Tests ***********************************/
+
+describe('LESS Issues (test.less)', () => {
+  const text = readFixture('test.less');
+  const lang = 'less';
+  const opts = defaultConfig({ uri: 'file:///test/test.less' });
 
   it('LESS override: @less-color usage resolves to positionally closest definition', () => {
     const matches = extractColors(text, lang, opts);
